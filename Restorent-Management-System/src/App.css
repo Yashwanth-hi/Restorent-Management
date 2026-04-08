@@ -1,0 +1,40 @@
+.nav-link:hover{
+  background-color: orange !important;
+  color:black !important;
+}
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 220px; /* same as col-md-2 */
+  height: 100vh;
+  background-color: #212529; /* Bootstrap dark */
+  padding: 20px;
+  overflow-y: auto;
+  z-index:1000;
+}
+
+.cart-right{
+  position:fixed;
+  top: 0;
+  right:0;
+  width:300px;
+  height:100vh;
+  background: #f8f9fa;
+  overflow-y:auto;
+  box-shadow:-2px 0 10px rgba(0,0,0,0,1);
+
+}
+.menu{
+  text-align:center;
+  font-weight:bold;
+  color:aqua;
+  padding-bottom:10px;
+  border-bottom:1px solid#444;
+}
+.card-img-top{
+  height:150px;
+  object-fit:cover;
+  border-top-left-radius:12px;
+  border-top-right-radius:12px;
+}
