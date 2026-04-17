@@ -1,54 +1,63 @@
-
-import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/GlobalState';
-import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { useState, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { useApp } from '../context/GlobalState'
 
 function TableDashboard() {
-  const navigate = useNavigate();
-  const { setSelectedTable } = useApp();
-  const [tables, setTables] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const navigate = useNavigate()
+  const location = useLocation()
 
+  const { setSelectedTable } = useApp()
+  const [tables, setTables] = useState([])
+
+  const fetchTables = () => {
+    fetch('http://localhost:8000/api/tables/')
+      .then(res => res.json())
+      .then(data => setTables(data))
+  }
+
+  // Initial + polling
   useEffect(() => {
-    axios.get('http://localhost:8000/api/tables/')
-      .then(res => {
-        setTables(res.data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError('Failed to fetch tables');
-        setLoading(false);
-      });
-  }, []);
+    fetchTables()
+
+    const interval = setInterval(fetchTables, 3000)
+    return () => clearInterval(interval)
+  }, [])
+
+  // ✅ INSTANT REFRESH AFTER BILLING
+  useEffect(() => {
+    if (location.state?.refresh) {
+      fetchTables()
+    }
+  }, [location.state])
 
   const getColor = (status) => {
-    if (!status) return 'gray';
-    const s = status.toLowerCase();
-    if (s === 'available') return 'green';
-    if (s === 'occupied') return 'red';
-    if (s === 'reserved') return 'orange';
-    return 'gray';
-  };
+    if (status === 'Available') return 'orange'
+    if (status === 'Occupied') return 'red'
+    return 'green'
+  }
 
-  const handleClick = (table) => {
-    setSelectedTable(table);
-    navigate(`/order/${table.id}`);
-  };
+  const handleClick = async (table) => {
+    try{
+      setSelectedTable(table)
+
+      navigate(`/order/${table.id}`)
+    }
+    catch(err){
+      console.error(err)
+    }
+  }
 
   return (
     <div style={{ padding: '30px' }}>
       <h1>Table Dashboard</h1>
-      {loading && <p>Loading tables...</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+
       <div style={{
         display: 'flex',
         flexWrap: 'wrap',
         gap: '20px'
       }}>
         {tables.map(table => (
-          <div key={table.id || table.table_no}
+          <div key={table.id}
             onClick={() => handleClick(table)}
             style={{
               width: '150px',
@@ -63,13 +72,13 @@ function TableDashboard() {
               color: 'white',
               fontSize: '18px'
             }}>
-            <p>Table {table.table_no || table.id}</p>
+            <p>Table {table.table_no}</p>
             <p>{table.status}</p>
           </div>
         ))}
       </div>
     </div>
-  );
+  )
 }
 
 export default TableDashboard

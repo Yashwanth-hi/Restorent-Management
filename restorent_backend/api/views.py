@@ -37,6 +37,19 @@ def table_list(request):
     tables = Table.objects.all()
     return Response(TableSerializer(tables, many=True).data)
 
+@api_view(['PUT'])
+def update_table(request, id):
+    try:
+        table = Table.objects.get(id=id)
+
+        table.status = request.data.get('status', table.status)
+        table.save()
+
+        return Response({"message": "Table updated successfully"})
+
+    except Table.DoesNotExist:
+        return Response({"error": "Table not found"}, status=404)
+
 
 # 🧾 CREATE ORDER
 @api_view(['POST'])

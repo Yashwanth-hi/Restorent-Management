@@ -1,35 +1,60 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState } from "react";
 
-const AppContext = createContext()
+const AppContext = createContext();
 
 export function AppProvider({ children }) {
-  const [selectedTable, setSelectedTable] = useState(null)
-  const [tableOrders, setTableOrders] = useState({})
 
-  const getCartForTable = (tableId) => {
-    return tableOrders[tableId] || []
-  }
+const [selectedTable, setSelectedTable] = useState(null);
 
-  const updateCartForTable = (tableId, cart) => {
-    setTableOrders(prev => ({
-      ...prev,
-      [tableId]: cart
-    }))
-  }
+const [tableOrders, setTableOrders] = useState({});
 
-  return (
-    <AppContext.Provider value={{
-      selectedTable,
-      setSelectedTable,
-      tableOrders,
-      getCartForTable,
-      updateCartForTable
-    }}>
-      {children}
-    </AppContext.Provider>
-  )
+
+const [tableOrderIds, setTableOrderIds] = useState({});
+
+
+const getCartForTable = (tableId) => {
+return tableOrders[tableId] || [];
+};
+
+const updateCartForTable = (tableId, cart) => {
+setTableOrders(prev => ({
+...prev,
+[tableId]: cart
+}));
+};
+
+
+const setOrderForTable = (tableId, orderId) => {
+setTableOrderIds(prev => ({
+...prev,
+[tableId]: orderId
+}));
+};
+
+
+const getOrderForTable = (tableId) => {
+return tableOrderIds[tableId] || null;
+};
+
+return (
+<AppContext.Provider value={{
+selectedTable,
+setSelectedTable,
+
+  tableOrders,
+  getCartForTable,
+  updateCartForTable,
+
+  tableOrderIds,
+  setOrderForTable,
+  getOrderForTable
+}}>
+  {children}
+</AppContext.Provider>
+
+);
 }
 
 export function useApp() {
-  return useContext(AppContext)
+return useContext(AppContext);
 }

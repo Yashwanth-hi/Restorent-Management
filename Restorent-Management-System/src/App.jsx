@@ -29,6 +29,7 @@ function App() {
             <Billing />
           </>
         } />
+        <Route path="/billing/:tableId" element={<Billing/>}/>
       
       </Routes>
     </BrowserRouter>

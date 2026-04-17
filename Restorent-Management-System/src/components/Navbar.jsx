@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom'
+import{useParams}from 'react-router-dom'
 
 function Navbar() {
+  const { id } = useParams();
+  const tableId = id  ;// ✅ Get table ID from URL
+
   return (
     <nav style={{
       backgroundColor: '#1a1a1a',
@@ -19,9 +23,12 @@ function Navbar() {
         <Link to="/order" style={{ color: 'white', textDecoration: 'none' }}>
           Order
         </Link>
-        <Link to="/billing" style={{ color: 'white', textDecoration: 'none' }}>
-          Billing
-        </Link>
+       <Link
+  to={tableId ? `/billing/${tableId}` : "/tables"}  // fallback safety
+  style={{ color: 'white', textDecoration: 'none' }}
+>
+  Billing
+</Link>
       </div>
     </nav>
   )

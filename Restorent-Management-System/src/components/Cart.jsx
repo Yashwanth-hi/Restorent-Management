@@ -1,7 +1,9 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
-export default function Cart({ cart, increaseQty, decreaseQty,placeOrder }) {
+
+export default function Cart({ cart, increaseQty, decreaseQty,placeOrder,tableId }) {
+ 
 
   const navigate = useNavigate();
 
@@ -23,7 +25,7 @@ export default function Cart({ cart, increaseQty, decreaseQty,placeOrder }) {
    const data = await placeOrder();   // 🔥 CREATE ORDER FIRST
     console.log("order placed successfully");
 
-    navigate("/billing", { state: { cartItems: cart ,orderId:data.order_id} });
+    navigate("/billing", { state: { cartItems: cart ,orderId:data.order_id,tableId:tableId} });
 
   } catch (err) {
     console.error(err);
