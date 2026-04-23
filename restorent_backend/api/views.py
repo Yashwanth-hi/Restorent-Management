@@ -2,6 +2,22 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import *
 from .serializers import *
+from django.contrib.auth import authenticate
+
+@api_view(['POST'])
+def waiter_login(request):
+    username = request.data.get("username")
+    password = request.data.get("password")
+
+    user = authenticate(username=username, password=password)
+
+    if user and user.role == "waiter":
+        return Response({
+            "message": "Login successful",
+            "user_id": user.id,
+            "role": user.role
+        })
+    return Response({"error": "Invalid credentials"}, status=400)
 
 
 # 🍔 MENU

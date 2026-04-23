@@ -1,84 +1,67 @@
-import { useState, useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
-import { useApp } from '../context/GlobalState'
+import React, { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import "../TableDashboard.css";
 
 function TableDashboard() {
-  const navigate = useNavigate()
-  const location = useLocation()
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const { setSelectedTable } = useApp()
-  const [tables, setTables] = useState([])
+  const [tables, setTables] = useState([]);
 
   const fetchTables = () => {
-    fetch('http://localhost:8000/api/tables/')
-      .then(res => res.json())
-      .then(data => setTables(data))
-  }
+    fetch("http://localhost:8000/api/tables/")
+      .then((res) => res.json())
+      .then((data) => setTables(data))
+      .catch((err) => console.error(err));
+  };
 
-  // Initial + polling
+  // Auto refresh
   useEffect(() => {
-    fetchTables()
+    fetchTables();
+    const interval = setInterval(fetchTables, 3000);
+    return () => clearInterval(interval);
+  }, []);
 
-    const interval = setInterval(fetchTables, 3000)
-    return () => clearInterval(interval)
-  }, [])
-
-  // ✅ INSTANT REFRESH AFTER BILLING
+  // Refresh after billing
   useEffect(() => {
     if (location.state?.refresh) {
-      fetchTables()
+      fetchTables();
     }
-  }, [location.state])
+  }, [location.state]);
 
-  const getColor = (status) => {
-    if (status === 'Available') return 'orange'
-    if (status === 'Occupied') return 'red'
-    return 'green'
-  }
+  const handleClick = (table) => {
+    navigate(`/order/${table.id}`);
+  };
 
-  const handleClick = async (table) => {
-    try{
-      setSelectedTable(table)
-
-      navigate(`/order/${table.id}`)
-    }
-    catch(err){
-      console.error(err)
-    }
-  }
+  const getStatusClass = (status) => {
+    if (status === "Available") return "available";
+    if (status === "Occupied") return "occupied";
+    return "reserved";
+  };
 
   return (
-    <div style={{ padding: '30px' }}>
-      <h1>Table Dashboard</h1>
+    <div className="dashboard-bg">
+      <div className="overlay"></div>
 
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '20px'
-      }}>
-        {tables.map(table => (
-          <div key={table.id}
-            onClick={() => handleClick(table)}
-            style={{
-              width: '150px',
-              height: '150px',
-              backgroundColor: getColor(table.status),
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: '10px',
-              cursor: 'pointer',
-              color: 'white',
-              fontSize: '18px'
-            }}>
-            <p>Table {table.table_no}</p>
-            <p>{table.status}</p>
-          </div>
-        ))}
+      <div className="glass-box container">
+        <h2 className="title">🍽️ Table Dashboard</h2>
+
+        <div className="row">
+          {tables.map((table) => (
+            <div className="col-md-3 mb-4" key={table.id}>
+              <div
+                className={`table-card ${getStatusClass(table.status)}`}
+                onClick={() => handleClick(table)}
+              >
+                <h4>Table {table.number}</h4>
+                <p className="status">{table.status}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default TableDashboard
+export default TableDashboard;

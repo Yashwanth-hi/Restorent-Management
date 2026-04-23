@@ -6,6 +6,7 @@ import App from './App.jsx'
 import {AppProvider} from './context/GlobalState'
 
 
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppProvider>
